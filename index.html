@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FindHope | Missing Person Finder</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="case-status.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" onclick="showPage('home')"><span class="brand-mark">✦</span> FindHope</a>
+    <nav>
+      <button class="nav-link active" data-page="home" onclick="showPage('home')">Home</button>
+      <button class="nav-link" data-page="search" onclick="showPage('search')">Search Reports</button>
+      <button class="nav-link" data-page="citizenDashboard" onclick="requireCitizen('citizenDashboard')">Track My Case</button>
+      <button class="nav-link" data-page="report" onclick="requireCitizen('report')">Report Missing</button>
+      <button class="nav-link" data-page="found" onclick="requireCitizen('found')">Report Found</button>
+    </nav>
+    <div class="nav-actions" id="navActions">
+      <button class="btn btn-outline" onclick="showPage('login')">Login</button>
+      <button class="btn btn-primary" onclick="showPage('register')">Create account</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="homePage" class="page active">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">COMMUNITY • CARE • ACTION</span>
+          <h1>Every missing person<br><span>deserves to be found.</span></h1>
+          <p>A community-focused platform to submit missing-person reports, share information about people who may need help, and support police follow-up.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-large" onclick="requireCitizen('report')">Report a missing person</button>
+            <button class="btn btn-light btn-large" onclick="showPage('search')">View reports</button>
+          </div>
+          <p class="small-note">If someone is in immediate danger, contact your local emergency services or police directly. This demo does not submit an official police complaint.</p>
+        </div>
+        <div class="hero-art">
+          <div class="hero-circle"></div>
+          <div class="hero-card">
+            <div class="hero-icon">⌕</div>
+            <h3>Help bring someone home</h3>
+            <p>One accurate report can make a difference.</p>
+            <div class="hero-lines"><i></i><i></i><i></i></div>
+          </div>
+          <div class="floating-tag">✦ Community-powered</div>
+        </div>
+      </div>
+
+      <section class="stats">
+        <div><strong id="statMissing">0</strong><span>Missing reports</span></div>
+        <div><strong id="statFound">0</strong><span>Found-person reports</span></div>
+        <div><strong id="statResolved">0</strong><span>Cases marked resolved</span></div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <div><span class="eyebrow">HOW IT WORKS</span><h2>Small steps. Meaningful help.</h2></div>
+          <p>Share clear information and let the appropriate authorities verify and coordinate follow-up.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card"><span>01</span><h3>Submit a report</h3><p>Provide details, a recent photo and the last-seen information.</p></article>
+          <article class="step-card"><span>02</span><h3>Share useful information</h3><p>Submit a found-person report if you encounter someone who may need help.</p></article>
+          <article class="step-card"><span>03</span><h3>Police review</h3><p>Authorized police users can review reports and update case progress.</p></article>
+        </div>
+      </section>
+
+      <section class="section recent-section">
+        <div class="section-heading"><div><span class="eyebrow">RECENT SUBMISSIONS</span><h2>Recently reported</h2></div><button class="text-btn" onclick="showPage('search')">View all reports →</button></div>
+        <div id="recentCards" class="cards-grid"></div>
+      </section>
+
+      <section class="section recent-section">
+        <div class="section-heading"><div><span class="eyebrow">CASE ARCHIVE</span><h2>Recent closed reports</h2></div></div>
+        <div id="recentClosedCards" class="cards-grid"></div>
+      </section>
+    </section>
+
+    <section id="loginPage" class="page narrow-page">
+      <div class="login-layout">
+        <aside class="login-visual" aria-label="FindHope community">
+          <div class="login-visual-copy">
+            <span class="eyebrow">HERE FOR EACH OTHER</span>
+            <h2>A little care can lead the way home.</h2>
+            <p>Every thoughtful report and shared detail helps a community look out for one another.</p>
+          </div>
+          <svg class="login-illustration" viewBox="0 0 520 390" role="img" aria-label="Soft blue illustration of people supporting one another">
+            <defs>
+              <linearGradient id="loginSky" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#f8fbfe"/>
+                <stop offset="1" stop-color="#dceaf7"/>
+              </linearGradient>
+              <linearGradient id="loginHill" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#c5d9e8"/>
+                <stop offset="1" stop-color="#d9e7f1"/>
+              </linearGradient>
+            </defs>
+            <rect x="14" y="12" width="492" height="360" rx="34" fill="url(#loginSky)"/>
+            <circle cx="390" cy="96" r="52" fill="#fff" opacity=".66"/>
+            <circle cx="390" cy="96" r="31" fill="#e9f1f8"/>
+            <path d="M14 264c74-48 147-34 217 1 77 39 167 20 275-31v138H14z" fill="#e5eef5"/>
+            <path d="M14 296c85-44 152-29 234 12 77 39 162 25 258-8v72H14z" fill="url(#loginHill)"/>
+            <g opacity=".8" fill="#fff">
+              <circle cx="104" cy="94" r="17"/><circle cx="126" cy="87" r="22"/><circle cx="151" cy="97" r="16"/>
+              <rect x="103" y="95" width="48" height="15" rx="8"/>
+            </g>
+            <g stroke="#6d879b" stroke-linecap="round" stroke-linejoin="round" stroke-width="8">
+              <path d="M191 332v-68m0 22-25 23m25-23 23 19" fill="none"/>
+              <path d="M348 332v-74m0 25 26-19m-26 19-24 20" fill="none"/>
+            </g>
+            <path d="M163 331c2-43 9-74 29-78 24-4 35 23 38 78z" fill="#9db6c9"/>
+            <path d="M316 331c2-48 11-77 32-77 23 0 34 31 37 77z" fill="#829eb4"/>
+            <circle cx="193" cy="231" r="24" fill="#d6bba9"/>
+            <path d="M169 231c-1-20 8-33 25-35 17-2 27 9 28 27-9-5-16-12-19-20-7 12-18 20-34 22z" fill="#6c8191"/>
+            <circle cx="348" cy="228" r="25" fill="#d9c2b2"/>
+            <path d="M323 227c0-20 10-33 27-34 17-1 26 10 25 30-10-4-18-11-22-20-7 13-16 20-30 24z" fill="#657d91"/>
+            <path d="M214 274c19 6 34 8 50 4 14-4 24-13 34-28" fill="none" stroke="#9eacb7" stroke-linecap="round" stroke-width="9"/>
+            <path d="M264 139c-18-19-47 8 0 41 47-33 18-60 0-41z" fill="#b5c8d6" opacity=".86"/>
+            <g fill="#8da8bc" opacity=".8">
+              <circle cx="100" cy="243" r="4"/><circle cx="118" cy="229" r="3"/><circle cx="425" cy="210" r="4"/>
+              <circle cx="442" cy="226" r="3"/><circle cx="85" cy="278" r="3"/>
+            </g>
+          </svg>
+          <div class="login-visual-note"><span class="login-note-mark">✦</span><span><strong>Community starts here</strong><small>One caring step at a time</small></span></div>
+        </aside>
+        <div class="form-shell login-form-shell">
+          <span class="eyebrow">WELCOME BACK</span><h2>Sign in to FindHope</h2><p class="muted">Choose the correct portal for your account.</p>
+          <div class="role-switch">
+            <button class="role-option selected" id="citizenRoleBtn" onclick="setLoginRole('citizen')">Citizen</button>
+            <button class="role-option" id="policeRoleBtn" onclick="setLoginRole('police')">Police</button>
+          </div>
+          <form id="loginForm">
+            <label id="loginPoliceIdWrap" class="hidden">Police ID<input id="loginPoliceId" autocomplete="username" placeholder="FH-POLICE-01"></label>
+            <label>Email address<input type="email" id="loginEmail" required placeholder="you@example.com"></label>
+            <label>Password<span class="password-input-wrap"><input type="password" id="loginPassword" required placeholder="Enter password" autocomplete="current-password"><button class="btn btn-outline password-toggle" type="button" onclick="togglePassword('loginPassword',this)" aria-label="Show password">Show</button></span></label>
+            <button class="btn btn-primary full-width" type="submit">Sign in</button>
+          </form>
+          <p class="form-foot">New here? <button class="inline-btn" onclick="showPage('register')">Create a citizen account</button></p>
+          <p class="form-foot"><button class="inline-btn" onclick="showPage('changePassword')">Change password</button></p>
+          <div class="demo-hint"><b>Access</b><br>Search reports without signing in. A citizen account is required to submit missing-person and found-person reports.<br>Citizen demo: citizen@example.com / citizen123<br>Police demo IDs and credentials are listed in README.md.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="registerPage" class="page narrow-page">
+      <div class="form-shell">
+        <span class="eyebrow">JOIN THE COMMUNITY</span><h2>Create a citizen account</h2><p class="muted">Create an account using your email and mobile number.</p>
+        <form id="registerForm">
+          <div id="regDetails">
+            <label>Full name<input id="regName" required maxlength="80" placeholder="Your full name"></label>
+            <label>Email address<input id="regEmail" type="email" required placeholder="you@example.com" autocomplete="email"></label>
+            <label>Mobile number<input id="regPhone" type="tel" required pattern="\+[1-9][0-9]{7,14}" placeholder="+919876543210"><small>Include the country code, for example +919876543210.</small></label>
+            <label>Password<span class="password-input-wrap"><input id="regPassword" type="password" minlength="8" maxlength="128" required placeholder="At least 8 characters" autocomplete="new-password"><button class="btn btn-outline password-toggle" type="button" onclick="togglePassword('regPassword',this)" aria-label="Show password">Show</button></span></label>
+            <button class="btn btn-primary full-width" type="submit">Create account</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="changePasswordPage" class="page narrow-page">
+      <div class="form-shell">
+        <span class="eyebrow">ACCOUNT SECURITY</span><h2>Change your password</h2><p class="muted">Verify your email and current password to set a new one.</p>
+        <div class="role-switch">
+          <button class="role-option selected" id="changeCitizenRoleBtn" onclick="setLoginRole('citizen')">Citizen</button>
+          <button class="role-option" id="changePoliceRoleBtn" onclick="setLoginRole('police')">Police</button>
+        </div>
+        <form id="changePasswordForm">
+          <label id="changePoliceIdWrap" class="hidden">Police ID<input id="changePoliceId" placeholder="FH-POLICE-01"></label>
+          <label>Email address<input type="email" id="changeEmail" required placeholder="you@example.com" autocomplete="username"></label>
+          <label>Current password<span class="password-input-wrap"><input type="password" id="currentPassword" required autocomplete="current-password"><button class="btn btn-outline password-toggle" type="button" onclick="togglePassword('currentPassword',this)" aria-label="Show password">Show</button></span></label>
+          <label>New password<span class="password-input-wrap"><input type="password" id="newPassword" minlength="8" maxlength="128" required autocomplete="new-password"><button class="btn btn-outline password-toggle" type="button" onclick="togglePassword('newPassword',this)" aria-label="Show password">Show</button></span></label>
+          <label>Confirm new password<span class="password-input-wrap"><input type="password" id="confirmPassword" minlength="8" maxlength="128" required autocomplete="new-password"><button class="btn btn-outline password-toggle" type="button" onclick="togglePassword('confirmPassword',this)" aria-label="Show password">Show</button></span></label>
+          <button class="btn btn-primary full-width" type="submit">Save new password</button>
+        </form>
+        <p class="form-foot"><button class="inline-btn" onclick="showPage('login')">Back to sign in</button></p>
+      </div>
+    </section>
+
+    <section id="citizenDashboardPage" class="page">
+      <div class="page-heading"><span class="eyebrow">CITIZEN DASHBOARD</span><h1>Track My Case</h1><p>View your missing-person cases, police updates, assigned officer, and investigation timeline.</p></div>
+      <div class="case-dashboard-grid">
+        <section class="dashboard-panel">
+          <div class="section-heading"><div><span class="eyebrow">CASE LOOKUP</span><h2>Search by Case ID</h2></div></div>
+          <form id="caseSearchForm" class="case-search-form">
+            <label for="citizenCaseId">Case ID</label>
+            <div class="case-search-controls"><input id="citizenCaseId" maxlength="16" placeholder="FH-2026-001" required><button class="btn btn-primary" type="submit">Search case</button></div>
+          </form>
+          <div id="citizenCaseTimeline" class="case-timeline-panel"><div class="empty-state">Choose one of your cases or search by Case ID to view its timeline.</div></div>
+        </section>
+        <section class="dashboard-panel">
+          <div class="section-heading"><div><span class="eyebrow">CASE UPDATES</span><h2>Notifications</h2></div></div>
+          <div id="citizenNotifications"></div>
+        </section>
+      </div>
+      <section class="section dashboard-cases-section">
+        <div class="section-heading"><div><span class="eyebrow">YOUR REPORTS</span><h2>My missing-person cases</h2></div><button class="btn btn-primary" onclick="requireCitizen('report')">Report a missing person</button></div>
+        <div id="citizenCases" class="case-cards-grid"></div>
+      </section>
+    </section>
+
+    <section id="reportPage" class="page">
+      <div class="page-heading"><span class="eyebrow">CITIZEN ACCOUNT REQUIRED</span><h1>Report a missing person</h1><p>Sign in with a citizen account to submit. Police must verify each report before it appears in public search. Fields marked * are required.</p></div>
+      <form id="missingForm" class="form-shell wide-form">
+        <h3>Person's information</h3>
+        <div class="form-grid">
+          <label>Full name *<input id="mName" required maxlength="100"></label>
+          <label>Age *<input id="mAge" type="number" min="0" max="120" required></label>
+          <label>Gender<select id="mGender"><option value="">Select</option><option>Female</option><option>Male</option><option>Other / Not known</option></select></label>
+          <label>Approximate height (cm)<input id="mHeight" type="number" min="30" max="250"></label>
+          <label>Approximate weight (kg)<input id="mWeight" type="number" min="1" max="300"></label>
+          <label>Build / physical appearance<input id="mBuild" placeholder="e.g. slim, medium build"></label>
+          <label>Identification marks<input id="mMarks" placeholder="Birthmark, scar, tattoo, etc."></label>
+          <label>Languages spoken<input id="mLanguages" placeholder="Languages"></label>
+          <label class="span-2">Recent photograph *<input id="mPhoto" type="file" accept="image/*" required><small>Choose a clear, recent image. Avoid uploading unrelated people.</small><img id="mPreview" class="upload-preview hidden" alt="Photo preview"></label>
+        </div>
+        <h3>Last-seen information</h3>
+        <div class="form-grid">
+          <label>Date last seen *<input id="mDate" type="date" required></label>
+          <label>Approximate time<input id="mTime" type="time"></label>
+          <label class="span-2">Last-seen location / address *<input id="mLocation" required placeholder="Area, town/city, district"></label>
+          <label>Clothing worn<input id="mClothing" placeholder="Describe clothing and footwear"></label>
+          <label>Other belongings<input id="mBelongings" placeholder="Bag, phone, vehicle, etc."></label>
+          <label class="span-2">Additional circumstances<textarea id="mCircumstances" rows="3" placeholder="Where they were going, circumstances, medical or assistance needs if relevant..."></textarea></label>
+        </div>
+        <h3>Complainant / police information</h3>
+        <div class="form-grid">
+          <label>Complainant name *<input id="mReporter" required readonly></label>
+          <label>Relationship to person<input id="mRelation" placeholder="Parent, friend, etc."></label>
+          <label>Contact phone *<input id="mPhone" type="tel" required readonly></label>
+          <label>Contact email<input id="mEmail" type="email" readonly><small>These contact details come from your citizen account.</small></label>
+          <label>Police station contacted<input id="mStation" placeholder="Police station name"></label>
+          <label>Complaint / FIR / CSR number<input id="mComplaint" placeholder="If already available"></label>
+          <label class="span-2">Other information for authorized police review<textarea id="mPoliceNotes" rows="3"></textarea></label>
+        </div>
+        <label class="consent"><input type="checkbox" id="mConsent" required> I confirm that the information is accurate to the best of my knowledge and understand that this demo is not an official police reporting service.</label>
+        <button class="btn btn-primary btn-large" type="submit">Submit missing-person report</button>
+      </form>
+    </section>
+
+    <section id="foundPage" class="page">
+      <div class="page-heading"><span class="eyebrow">CITIZEN ACCOUNT REQUIRED</span><h1>Report a person you found</h1><p>Sign in with a citizen account before submitting. Search reports remain publicly viewable without signing in.</p></div>
+      <form id="foundForm" class="form-shell wide-form">
+        <div class="notice">If the person appears injured, distressed, is a child, or may be in danger, contact police or emergency services immediately. Do not publish their private details or photograph publicly.</div>
+        <div class="form-grid">
+          <label>Approximate age<input id="fAge" type="number" min="0" max="120"></label>
+          <label>Gender (if known)<select id="fGender"><option value="">Not known</option><option>Female</option><option>Male</option><option>Other / Not known</option></select></label>
+          <label>Approximate height (cm)<input id="fHeight" type="number" min="30" max="250"></label>
+          <label>Clothing / appearance<input id="fClothing" placeholder="Describe clothing and appearance"></label>
+          <label class="span-2">Where was the person found? *<input id="fLocation" required placeholder="Area, landmark, town/city"></label>
+          <label>Date and time found *<input id="fDateTime" type="datetime-local" required></label>
+          <label>Your contact number *<input id="fPhone" type="tel" required></label>
+          <label class="span-2">Additional observations<textarea id="fNotes" rows="3" placeholder="Only relevant observations; avoid assumptions."></textarea></label>
+          <label class="span-2">Photo (only if appropriate and safe)<input id="fPhoto" type="file" accept="image/*"><small>Do not photograph or upload a vulnerable person's image without appropriate consent.</small><img id="fPreview" class="upload-preview hidden" alt="Photo preview"></label>
+        </div>
+        <label class="consent"><input type="checkbox" id="fConsent" required> I confirm these details are accurate to the best of my knowledge.</label>
+        <button class="btn btn-primary btn-large" type="submit">Submit found-person information</button>
+      </form>
+    </section>
+
+    <section id="searchPage" class="page">
+      <div class="page-heading"><span class="eyebrow">PUBLIC REPORT DIRECTORY</span><h1>Search verified reports</h1><p>No sign-in is needed. Missing-person reports appear here only after police verification. Contact police directly with credible information.</p></div>
+      <div class="search-tools"><input id="searchInput" placeholder="Search by name, location, or Case ID..."><select id="statusFilter"><option value="all">All statuses</option><option>Report Submitted</option><option>Under Verification</option><option>FIR Registered</option><option>Investigation Started</option><option>Person Found</option><option>Case Closed</option><option>Found information</option></select></div>
+      <div id="searchCards" class="cards-grid"></div>
+      <section class="section recent-section">
+        <div class="section-heading"><div><span class="eyebrow">CASE ARCHIVE</span><h2>Recent closed reports</h2></div></div>
+        <div id="recentClosedSearchCards" class="cards-grid"></div>
+      </section>
+    </section>
+
+    <section id="policePage" class="page">
+      <div class="page-heading"><span class="eyebrow">AUTHORIZED POLICE PORTAL</span><h1>Case management dashboard</h1><p>Review submissions and update their progress. Use only in an authorized, secure deployment.</p></div>
+      <div class="police-metrics" id="policeMetrics"></div>
+      <div class="dashboard-tabs"><button class="tab-btn active" onclick="setPoliceTab('missing',this)">Missing reports</button><button class="tab-btn" onclick="setPoliceTab('found',this)">Found reports</button><button class="tab-btn" onclick="setPoliceTab('cases',this)">Manage Case Status</button></div>
+      <div id="policeTable" class="table-wrap"></div>
+      <div id="policeCaseTimeline" class="case-timeline-panel hidden"></div>
+    </section>
+
+    <section id="detailPage" class="page narrow-page">
+      <div id="detailContent"></div>
+    </section>
+  </main>
+
+  <footer><div class="footer-brand">✦ FindHope</div><p>A prototype for community assistance. Not affiliated with any police department or government agency.</p><p class="footer-warning">For emergencies or official missing-person complaints, contact your local police directly.</p></footer>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
