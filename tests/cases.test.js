@@ -224,7 +224,7 @@ test("citizen cases are private; police status updates create history and notifi
   const publicAfterClosure = await request("/api/public/reports");
   assert.equal(publicAfterClosure.result.reports.length, 0);
   const publicClosedArchive = await request("/api/public/closed-reports");
-  assert.equal(publicClosedArchive.response.status, 404);
+  assert.equal(publicClosedArchive.response.status, 401);
   const closedArchive = await request(`/api/cases?status=Case%20Closed`, { cookie: policeCookie });
   assert.equal(closedArchive.result.cases.length, 1);
   assert.equal(closedArchive.result.cases[0].caseId, caseId);
