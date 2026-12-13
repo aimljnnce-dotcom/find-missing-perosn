@@ -384,25 +384,21 @@ function cardMarkup(item) {
 
 async function renderHome() {
   try {
-    const [{ reports }, { reports: closedReports }, db] = await Promise.all([
+    const [{ reports }, db] = await Promise.all([
       apiGet("/api/public/reports"),
-      apiGet("/api/public/closed-reports"),
       Promise.resolve(readDB())
     ]);
     const missingReports = reports.map(reportFromCase);
     $("statMissing").textContent = missingReports.length;
     $("statFound").textContent = db.found.length;
-    $("statResolved").textContent = closedReports.length;
+    $("statResolved").textContent = "—";
     const items = [...missingReports, ...db.found]
       .sort((left, right) => new Date(right.submitted) - new Date(left.submitted))
       .slice(0, 3);
     $("recentCards").innerHTML = items.length
       ? items.map(cardMarkup).join("")
       : '<div class="empty-state">No verified reports have been published yet.</div>';
-    const closed = closedReports.map(item => ({ ...item, name: item.personName, status: "Recently Closed", type: "closed" }));
-    $("recentClosedCards").innerHTML = closed.length
-      ? closed.map(cardMarkup).join("")
-      : '<div class="empty-state">No recently closed reports.</div>';
+    $("recentClosedCards").innerHTML = '<div class="empty-state">Closed case details are available only in the authorized police dashboard.</div>';
   } catch (error) {
     $("recentCards").innerHTML = `<div class="empty-state">${escapeHTML(error.message)}</div>`;
   }
@@ -413,9 +409,8 @@ async function renderSearch() {
   const query = ($("searchInput").value || "").trim().toLowerCase();
   const filter = $("statusFilter").value || "all";
   try {
-    const [{ reports }, { reports: closedReports }, db] = await Promise.all([
+    const [{ reports }, db] = await Promise.all([
       apiGet("/api/public/reports"),
-      apiGet("/api/public/closed-reports"),
       Promise.resolve(readDB())
     ]);
     if (requestNumber !== searchRequest) return;
@@ -427,37 +422,9 @@ async function renderSearch() {
     $("searchCards").innerHTML = matches.length
       ? matches.map(cardMarkup).join("")
       : '<div class="empty-state">No matching verified reports found.</div>';
-    const closed = closedReports
-      .filter(item => [item.caseId, item.personName, item.location].join(" ").toLowerCase().includes(query))
-      .map(item => ({ ...item, name: item.personName, status: "Recently Closed", type: "closed" }));
-    $("recentClosedSearchCards").innerHTML = closed.length
-      ? closed.map(cardMarkup).join("")
-      : '<div class="empty-state">No recently closed reports.</div>';
+    $("recentClosedSearchCards").innerHTML = '<div class="empty-state">Closed case details are available only in the authorized police dashboard.</div>';
   } catch (error) {
     $("searchCards").innerHTML = `<div class="empty-state">${escapeHTML(error.message)}</div>`;
-  }
-}
-
-async function viewClosedPublicCase(caseId) {
-  try {
-    const { reports } = await apiGet("/api/public/closed-reports");
-    const item = reports.find(report => report.caseId === caseId);
-    if (!item) {
-      showToast("This archived report is not available.");
-      return;
-    }
-    const fields = [
-      ["Case ID", item.caseId],
-      ["Person reported missing", item.personName],
-      ["Age", item.age],
-      ["Gender", item.gender],
-      ["Last-seen area", item.location],
-      ["Archive date", formatDateTime(item.closedAt)]
-    ];
-    $("detailContent").innerHTML = `<button class="text-btn" onclick="showPage('search')">← Back to reports</button><article class="detail-card"><span class="eyebrow">RECENTLY CLOSED REPORT · PUBLIC ARCHIVE</span><h2>${escapeHTML(item.personName || "Archived report")}</h2><p>Personal contact information, found-person details and police closure notes are not published in this archive.</p><div class="detail-grid">${fields.map(([label, value]) => `<div class="detail-field"><small>${escapeHTML(label)}</small><strong>${escapeHTML(value || "Not provided")}</strong></div>`).join("")}</div></article>`;
-    showPage("detail");
-  } catch (error) {
-    showToast(error.message);
   }
 }
 
@@ -693,7 +660,7 @@ async function renderPoliceTable() {
   }
   try {
     const { cases } = await apiGet("/api/cases");
-    $("policeTable").innerHTML = policeCaseTable(cases, true);
+    $("policeTable").innerHTML = policeCaseTable(cases.filter(item => item.currentStatus !== "Case Closed"), true);
   } catch (error) {
     $("policeTable").innerHTML = `<div class="empty-state">${escapeHTML(error.message)}</div>`;
   }
