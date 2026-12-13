@@ -388,7 +388,9 @@ async function renderHome() {
       apiGet("/api/public/reports"),
       Promise.resolve(readDB())
     ]);
-    const missingReports = reports.map(reportFromCase);
+    const missingReports = reports
+      .filter(report => !["Person Found", "Case Closed"].includes(report.currentStatus))
+      .map(reportFromCase);
     $("statMissing").textContent = missingReports.length;
     $("statFound").textContent = db.found.length;
     $("statResolved").textContent = "—";
