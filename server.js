@@ -575,9 +575,13 @@ function findCases(db, user, query) {
     where.push("(instr(lower(cases.case_id), lower(?)) > 0 OR instr(lower(missing_persons.name), lower(?)) > 0 OR instr(lower(missing_persons.location), lower(?)) > 0)");
     values.push(query.search, query.search, query.search);
   }
-  if (user.role === "police" && query.status) {
-    where.push("cases.current_status = ?");
-    values.push(query.status);
+  if (user.role === "police") {
+    if (query.status) {
+      where.push("cases.current_status = ?");
+      values.push(query.status);
+    } else {
+      where.push("cases.current_status != 'Case Closed'");
+    }
   }
   const sql = `${CASE_SELECT}${where.length ? ` WHERE ${where.join(" AND ")}` : ""} ORDER BY cases.updated_at DESC`;
   return db.prepare(sql).all(...values).map(row => serializeCase(db, row, user.role));
@@ -600,19 +604,6 @@ function listPublicCases(db) {
       verified: true,
       createdAt: row.created_at,
       updatedAt: row.updated_at
-    }));
-}
-
-function listRecentClosedPublicCases(db) {
-  return db.prepare(`${CASE_SELECT} WHERE cases.verified = 1 AND cases.current_status = 'Case Closed' ORDER BY cases.updated_at DESC LIMIT 10`)
-    .all().map(row => ({
-      caseId: row.case_id,
-      personName: row.name,
-      age: row.age,
-      gender: row.gender,
-      location: row.location,
-      createdAt: row.created_at,
-      closedAt: row.updated_at
     }));
 }
 
@@ -705,9 +696,6 @@ function buildServer(db) {
     }
     if (pathname === "/api/public/reports" && method === "GET") {
       return sendJson(response, 200, { ok: true, reports: listPublicCases(db) });
-    }
-    if (pathname === "/api/public/closed-reports" && method === "GET") {
-      return sendJson(response, 200, { ok: true, reports: listRecentClosedPublicCases(db) });
     }
 
     if (pathname === "/api/citizens/register" && method === "POST") {
