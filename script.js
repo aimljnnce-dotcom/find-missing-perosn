@@ -37,8 +37,8 @@ function showToast(message) {
 }
 
 function showPage(name) {
-  if (currentUser?.role === "police" && ["citizenDashboard", "report", "found", "register"].includes(name)) {
-    showToast("This section is available only to citizen accounts.");
+  if (currentUser?.role === "police" && !["police", "changePassword"].includes(name)) {
+    showToast("Police accounts can access only the police workspace.");
     name = "police";
   }
   if (currentUser?.role === "citizen" && name === "police") {
