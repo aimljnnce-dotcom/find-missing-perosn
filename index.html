@@ -10,7 +10,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="#" onclick="showPage('home')"><span class="brand-mark">✦</span> FindHope</a>
-    <nav>
+    <nav id="mainNav">
       <button class="nav-link active" data-page="home" onclick="showPage('home')">Home</button>
       <button class="nav-link" data-page="search" onclick="showPage('search')">Search Reports</button>
       <button class="nav-link" data-page="citizenDashboard" onclick="requireCitizen('citizenDashboard')">Track My Case</button>
@@ -260,7 +260,7 @@
 
     <section id="searchPage" class="page">
       <div class="page-heading"><span class="eyebrow">PUBLIC REPORT DIRECTORY</span><h1>Search verified reports</h1><p>No sign-in is needed. Missing-person reports appear here only after police verification. Contact police directly with credible information.</p></div>
-      <div class="search-tools"><input id="searchInput" placeholder="Search by name, location, or Case ID..."><select id="statusFilter"><option value="all">All statuses</option><option>Report Submitted</option><option>Under Verification</option><option>FIR Registered</option><option>Investigation Started</option><option>Person Found</option><option>Case Closed</option><option>Found information</option></select></div>
+      <div class="search-tools"><input id="searchInput" placeholder="Search by name, location, or Case ID..."><select id="statusFilter"><option value="all">All public statuses</option><option>Report Submitted</option><option>Under Verification</option><option>FIR Registered</option><option>Investigation Started</option><option>Found information</option></select></div>
       <div id="searchCards" class="cards-grid"></div>
       <section class="section recent-section">
         <div class="section-heading"><div><span class="eyebrow">CASE ARCHIVE</span><h2>Recent closed reports</h2></div></div>
@@ -271,7 +271,7 @@
     <section id="policePage" class="page">
       <div class="page-heading"><span class="eyebrow">AUTHORIZED POLICE PORTAL</span><h1>Case management dashboard</h1><p>Review submissions and update their progress. Use only in an authorized, secure deployment.</p></div>
       <div class="police-metrics" id="policeMetrics"></div>
-      <div class="dashboard-tabs"><button class="tab-btn active" onclick="setPoliceTab('missing',this)">Missing reports</button><button class="tab-btn" onclick="setPoliceTab('found',this)">Found reports</button><button class="tab-btn" onclick="setPoliceTab('cases',this)">Manage Case Status</button></div>
+      <div class="dashboard-tabs"><button class="tab-btn active" onclick="setPoliceTab('missing',this)">Missing Reports</button><button class="tab-btn" onclick="setPoliceTab('found',this)">Found Reports</button><button class="tab-btn" onclick="setPoliceTab('cases',this)">Manage Cases</button><button class="tab-btn" onclick="setPoliceTab('closed',this)">Recently Closed Reports</button></div>
       <div id="policeTable" class="table-wrap"></div>
       <div id="policeCaseTimeline" class="case-timeline-panel hidden"></div>
     </section>
