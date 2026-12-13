@@ -223,11 +223,13 @@ test("citizen cases are private; police status updates create history and notifi
   assert.equal(citizenAfterClosure.result.cases[0].history.some(entry => entry.status === "Case Closed"), false);
   const publicAfterClosure = await request("/api/public/reports");
   assert.equal(publicAfterClosure.result.reports.length, 0);
-  const closedArchive = await request("/api/public/closed-reports");
-  assert.equal(closedArchive.result.reports.length, 1);
-  assert.equal(closedArchive.result.reports[0].caseId, caseId);
-  assert.equal("photo" in closedArchive.result.reports[0], false);
-  assert.equal("reporterPhone" in closedArchive.result.reports[0], false);
+  const publicClosedArchive = await request("/api/public/closed-reports");
+  assert.equal(publicClosedArchive.response.status, 404);
+  const closedArchive = await request(`/api/cases?status=Case%20Closed`, { cookie: policeCookie });
+  assert.equal(closedArchive.result.cases.length, 1);
+  assert.equal(closedArchive.result.cases[0].caseId, caseId);
+  assert.equal(closedArchive.result.cases[0].currentStatus, "Case Closed");
+  assert.equal("reporterPhone" in closedArchive.result.cases[0], true);
   const finalNotifications = await request("/api/notifications", { cookie: citizenCookie });
   assert.equal(finalNotifications.result.notifications.some(item => ["Person Found", "Case Closed"].includes(item.status)), false);
 
