@@ -513,6 +513,10 @@ function caseHistory(db, internalId) {
 }
 
 function serializeCase(db, row, role) {
+  const fullHistory = caseHistory(db, row.internal_id);
+  const citizenHistory = fullHistory.filter(entry => !["Person Found", "Case Closed"].includes(entry.status));
+  const restrictedStatus = ["Person Found", "Case Closed"].includes(row.current_status);
+  const visibleCitizenStatus = citizenHistory.length ? citizenHistory[citizenHistory.length - 1].status : "Report Submitted";
   const result = {
     caseId: row.case_id,
     missingPersonId: row.missing_person_id,
@@ -534,8 +538,8 @@ function serializeCase(db, row, role) {
     circumstances: row.circumstances,
     reporterName: row.reporter_name,
     reporterRelation: row.reporter_relation,
-    currentStatus: row.current_status,
-    currentRemarks: row.current_remarks,
+    currentStatus: role === "police" ? row.current_status : (restrictedStatus ? visibleCitizenStatus : row.current_status),
+    currentRemarks: role === "police" ? row.current_remarks : (restrictedStatus ? "Your report remains under police handling. Contact the assigned police station for assistance." : row.current_remarks),
     verified: Boolean(row.verified),
     assignedStation: row.assigned_station,
     assignedOfficer: row.assigned_officer_id ? {
@@ -544,7 +548,7 @@ function serializeCase(db, row, role) {
     } : null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
-    history: caseHistory(db, row.internal_id)
+    history: role === "police" ? fullHistory : citizenHistory
   };
   if (role === "police") {
     result.citizenName = row.citizen_name;
@@ -584,7 +588,7 @@ function getCaseRow(db, caseId) {
 }
 
 function listPublicCases(db) {
-  return db.prepare(`${CASE_SELECT} WHERE cases.verified = 1 ORDER BY cases.updated_at DESC`)
+  return db.prepare(`${CASE_SELECT} WHERE cases.verified = 1 AND cases.current_status NOT IN ('Person Found', 'Case Closed') ORDER BY cases.updated_at DESC`)
     .all().map(row => ({
       caseId: row.case_id,
       personName: row.name,
@@ -599,11 +603,26 @@ function listPublicCases(db) {
     }));
 }
 
+function listRecentClosedPublicCases(db) {
+  return db.prepare(`${CASE_SELECT} WHERE cases.verified = 1 AND cases.current_status = 'Case Closed' ORDER BY cases.updated_at DESC LIMIT 10`)
+    .all().map(row => ({
+      caseId: row.case_id,
+      personName: row.name,
+      age: row.age,
+      gender: row.gender,
+      location: row.location,
+      createdAt: row.created_at,
+      closedAt: row.updated_at
+    }));
+}
+
 function notifyStatusChange(db, row, status, remarks, officer, timestamp) {
-  const message = remarks
-    ? `Case ${row.case_id} status changed to ${status}. Police update: ${remarks}`
-    : `Case ${row.case_id} status changed to ${status}.`;
-  writeNotification(db, row.citizen_id, row.internal_id, status, message, timestamp);
+  if (!["Person Found", "Case Closed"].includes(status)) {
+    const message = remarks
+      ? `Case ${row.case_id} status changed to ${status}. Police update: ${remarks}`
+      : `Case ${row.case_id} status changed to ${status}.`;
+    writeNotification(db, row.citizen_id, row.internal_id, status, message, timestamp);
+  }
   writeHistory(db, {
     caseId: row.internal_id,
     status,
@@ -652,6 +671,13 @@ function updateCaseStatus(db, caseId, officer, body) {
   const existing = getCaseRow(db, caseId);
   if (!existing) throw httpError(404, "Case not found.");
   if (!existing.verified) throw httpError(409, "Verify the report before updating its case status.");
+  if (existing.current_status === "Case Closed") throw httpError(409, "This case is already closed.");
+  if (status === "Case Closed" && existing.current_status !== "Person Found") {
+    throw httpError(409, "Mark the person as found and review the case before closing it.");
+  }
+  if (status === "Case Closed" && !remarks) {
+    throw httpError(400, "Enter the police closure remarks before closing this case.");
+  }
   const timestamp = new Date().toISOString();
   const update = db.transaction(() => {
     db.prepare(`
@@ -679,6 +705,9 @@ function buildServer(db) {
     }
     if (pathname === "/api/public/reports" && method === "GET") {
       return sendJson(response, 200, { ok: true, reports: listPublicCases(db) });
+    }
+    if (pathname === "/api/public/closed-reports" && method === "GET") {
+      return sendJson(response, 200, { ok: true, reports: listRecentClosedPublicCases(db) });
     }
 
     if (pathname === "/api/citizens/register" && method === "POST") {
@@ -815,6 +844,7 @@ function buildServer(db) {
         FROM notifications
         JOIN cases ON cases.id = notifications.case_id
         WHERE notifications.citizen_id = ?
+          AND notifications.status NOT IN ('Person Found', 'Case Closed')
         ORDER BY notifications.created_at DESC, notifications.id DESC
         LIMIT 100
       `).all(user.id);
